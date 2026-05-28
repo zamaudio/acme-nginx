@@ -213,6 +213,9 @@ class AcmeV2(Acme):
                 self.log.error("error creating dns record")
                 self.log.error(e)
                 sys.exit(1)
+
+            self.log.info("waiting a minute for dns propagation")
+            time.sleep(60)
             try:
                 self.log.info("asking acme server to verify challenge")
                 payload = {"keyAuthorization": keyauthorization}

@@ -388,11 +388,15 @@ server {{
                 self._send_signed_request(url, "", directory)[1]
             )
             if challenge_status["status"] == "pending":
+                self.log.info("waiting...")
                 time.sleep(5)
                 continue
             elif challenge_status["status"] == "valid":
                 self.log.info("{0} verified!".format(domain))
                 break
+            # invalid status could indicate NXDOMAIN on unpropagated dns record
+            if challenge_status["identifier"]["type"] == "dns" and challenge_status["status"] == "invalid":
+                self.log.error("DNS challenge failed (did the TXT record fail to propagate in one minute?)")
             self.log.error(
                 "{0} challenge did not pass: {1}".format(domain, challenge_status)
             )
